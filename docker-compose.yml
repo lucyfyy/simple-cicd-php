@@ -4,11 +4,11 @@ services:
   php:
     build: .
     container_name: php-fpm
+    networks:
+      - myapp-network
     volumes:
       - ./src:/var/www/html
     restart: unless-stopped
-    networks:
-      - app-network
 
   nginx:
     image: nginx:stable
@@ -18,12 +18,12 @@ services:
     volumes:
       - ./nginx/conf.d:/etc/nginx/conf.d:ro
       - ./src:/var/www/html:ro
+    networks:
+      - myapp-network
     depends_on:
       - php
     restart: unless-stopped
-    networks:
-      - app-network
 
 networks:
-  app-network:
+  myapp-network:
     driver: bridge
