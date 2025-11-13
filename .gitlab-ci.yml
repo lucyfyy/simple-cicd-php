@@ -6,8 +6,6 @@ stages:
 variables:
   IMAGE_NAME: php-app
   CONTAINER_NAME: php-container
-  DOCKER_DRIVER: overlay2
-  DOCKER_TLS_CERTDIR: ""
   DEPLOY_PORT: 9000
 
 test:
@@ -32,12 +30,9 @@ build:
   image: docker:20.10.24
   script:
     - echo "🚧 Build Docker image..."
-    - docker info
     - docker build -t $IMAGE_NAME:$CI_COMMIT_SHA .
   only:
     - main
-  volumes:
-    - /var/run/docker.sock:/var/run/docker.sock
 
 deploy:
   stage: deploy
@@ -50,5 +45,3 @@ deploy:
     - docker run -d --name $CONTAINER_NAME --restart unless-stopped -p $DEPLOY_PORT:9000 $IMAGE_NAME:$CI_COMMIT_SHA
   only:
     - main
-  volumes:
-    - /var/run/docker.sock:/var/run/docker.sock
