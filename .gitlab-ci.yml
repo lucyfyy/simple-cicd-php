@@ -11,7 +11,6 @@ variables:
 test:
   stage: test
   tags: ["runner-lokal"]
-  image: alpine:latest
   script:
     - echo "🔍 Cek index.php berisi 'oke' dan 'halo'..."
     - |
@@ -27,9 +26,9 @@ test:
 build:
   stage: build
   tags: ["runner-lokal"]
-  image: docker:20.10.24
   script:
     - echo "🚧 Build Docker image..."
+    - docker info
     - docker build -t $IMAGE_NAME:$CI_COMMIT_SHA .
   only:
     - main
@@ -37,11 +36,10 @@ build:
 deploy:
   stage: deploy
   tags: ["runner-lokal"]
-  image: docker:20.10.24
   script:
     - echo "🚀 Deploy container ke host..."
-    - docker stop $CONTAINER_NAME || true
+        - docker stop $CONTAINER_NAME || true
     - docker rm $CONTAINER_NAME || true
-    - docker run -d --name $CONTAINER_NAME --restart unless-stopped -p $DEPLOY_PORT:9000 $IMAGE_NAME:$CI_COMMIT_SHA
+        - docker run -d --name $CONTAINER_NAME --restart unless-stopped -p $DEPLOY_PORT:9000 $IMAGE_NAME:$CI_COMMIT_SHA
   only:
     - main
