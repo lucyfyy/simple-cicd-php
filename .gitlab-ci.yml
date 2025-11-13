@@ -43,5 +43,8 @@ deploy:
     - docker stop $CONTAINER_NAME || true
     - docker rm $CONTAINER_NAME || true
     - docker run -d --name $CONTAINER_NAME --restart unless-stopped -p $DEPLOY_PORT:9000 $IMAGE_NAME:$CI_COMMIT_SHA
+    - echo "🔄 Reload Nginx config..."
+    - docker exec nginx nginx -t
+    - docker exec nginx nginx -s reload
   only:
     - main

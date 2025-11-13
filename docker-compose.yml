@@ -1,0 +1,29 @@
+version: "3.8"
+
+services:
+  php:
+    build: .
+    container_name: php-fpm
+    volumes:
+      - ./src:/var/www/html
+    restart: unless-stopped
+    networks:
+      - app-network
+
+  nginx:
+    image: nginx:stable
+    container_name: nginx
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./src:/var/www/html:ro
+    depends_on:
+      - php
+    restart: unless-stopped
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
