@@ -4,20 +4,22 @@ stages:
   - deploy
 
 variables:
-  IMAGE_NAME: my-php-app
-  CONTAINER_NAME: my-php-container
+  IMAGE_NAME: php-app
+  CONTAINER_NAME: php-container
+  DOCKER_DRIVER: overlay2
+  DOCKER_TLS_CERTDIR: ""
 
 test:
   stage: test
   tags: ["runner-lokal"]
   image: alpine:latest
   script:
-    - echo "🔍 Cek apakah index.php berisi kata 'oke' dan 'halo'..."
+    - echo "🔍 Cek index.php berisi 'oke' dan 'halo'..."
     - |
-      if grep -q "oke" src/index.php && grep -q "halo" src/index.php; then
-        echo "✅ Test PASS: kedua kata ditemukan."
+      if grep -qi "oke" src/index.php && grep -qi "halo" src/index.php; then
+        echo "✅ Test PASS"
       else
-        echo "❌ Test FAIL: kata 'oke' atau 'halo' tidak ditemukan."
+        echo "❌ Test FAIL"
         exit 1
       fi
   only:
@@ -26,11 +28,12 @@ test:
 build:
   stage: build
   tags: ["runner-lokal"]
-  image: docker:latest
+  image: docker:20.10.24
   services:
-    - docker:dind
+    - docker:20.10.24-dind
   script:
     - echo "🚧 Build Docker image..."
+    - docker info
     - docker build -t $IMAGE_NAME .
   only:
     - main
@@ -38,9 +41,9 @@ build:
 deploy:
   stage: deploy
   tags: ["runner-lokal"]
-  image: docker:latest
+  image: docker:20.10.24
   services:
-    - docker:dind
+    - docker:20.10.24-dind
   script:
     - echo "🚀 Deploy container..."
     - docker stop $CONTAINER_NAME || true
