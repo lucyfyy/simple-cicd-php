@@ -1,0 +1,12 @@
+stages:
+  - deploy
+
+deploy_to_local:
+  stage: deploy
+  script:
+    - echo "Jalankan CI/CD untuk index.php"
+    - ./deploy.sh
+  tags:
+    - local
+  only:
+    - main
