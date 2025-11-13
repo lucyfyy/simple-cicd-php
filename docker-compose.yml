@@ -5,7 +5,7 @@ services:
     build: .
     container_name: php-fpm
     networks:
-      - myapp-network
+      - app-network
     volumes:
       - ./src:/var/www/html
     restart: unless-stopped
@@ -19,11 +19,11 @@ services:
       - ./nginx/conf.d:/etc/nginx/conf.d:ro
       - ./src:/var/www/html:ro
     networks:
-      - myapp-network
+      - app-network
     depends_on:
       - php
     restart: unless-stopped
 
 networks:
-  myapp-network:
-    driver: bridge
+  app-network:
+    external: true
