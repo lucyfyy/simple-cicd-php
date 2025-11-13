@@ -26,6 +26,7 @@ test:
 build:
   stage: build
   tags: ["runner-lokal"]
+  image: docker:latest
   script:
     - echo "🚧 Build Docker image..."
     - docker info
@@ -36,6 +37,7 @@ build:
 deploy:
   stage: deploy
   tags: ["runner-lokal"]
+  image: docker:latest
   script:
     - echo "🚀 Deploy container ke host..."
         - docker stop $CONTAINER_NAME || true
