@@ -5,8 +5,8 @@ stages:
 
 variables:
   IMAGE_NAME: php-app
-  CONTAINER_NAME: php-container
   DEPLOY_PORT: 9000
+  NETWORK: app-network
 
 test:
   stage: test
@@ -29,7 +29,6 @@ build:
   image: docker:latest
   script:
     - echo "🚧 Build Docker image..."
-    - docker info
     - docker build -t $IMAGE_NAME:$CI_COMMIT_SHA .
   only:
     - main
@@ -40,10 +39,14 @@ deploy:
   image: docker:latest
   script:
     - echo "🚀 Deploy container ke host..."
-    - docker stop $CONTAINER_NAME || true
-    - docker rm $CONTAINER_NAME || true
-    - docker run -d --name $CONTAINER_NAME --restart unless-stopped -p $DEPLOY_PORT:9000 $IMAGE_NAME:$CI_COMMIT_SHA
-    - echo "🔄 Reload Nginx config..."
+    - docker stop php-$CI_COMMIT_SHA || true
+    - docker rm php-$CI_COMMIT_SHA || true
+    - docker run -d \
+        --name php-$CI_COMMIT_SHA \
+        --network $NETWORK \
+        --network-alias php \
+        --restart unless-stopped \
+        $IMAGE_NAME:$CI_COMMIT_SHA
     - docker exec nginx nginx -t
     - docker exec nginx nginx -s reload
   only:
