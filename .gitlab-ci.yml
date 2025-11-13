@@ -40,8 +40,8 @@ deploy:
   image: docker:latest
   script:
     - echo "🚀 Deploy container ke host..."
-        - docker stop $CONTAINER_NAME || true
+    - docker stop $CONTAINER_NAME || true
     - docker rm $CONTAINER_NAME || true
-        - docker run -d --name $CONTAINER_NAME --restart unless-stopped -p $DEPLOY_PORT:9000 $IMAGE_NAME:$CI_COMMIT_SHA
+    - docker run -d --name $CONTAINER_NAME --restart unless-stopped -p $DEPLOY_PORT:9000 $IMAGE_NAME:$CI_COMMIT_SHA
   only:
     - main
