@@ -1,12 +1,50 @@
 stages:
+  - test
+  - build
   - deploy
 
-deploy_to_local:
-  stage: deploy
+variables:
+  IMAGE_NAME: my-php-app
+  CONTAINER_NAME: my-php-container
+
+test:
+  stage: test
+  tags: ["runner-lokal"]
+  image: alpine:latest
   script:
-    - echo "Jalankan CI/CD untuk index.php"
-    - ./deploy.sh
-  tags:
-    - local
+    - echo "🔍 Cek apakah index.php berisi kata 'oke' dan 'halo'..."
+    - |
+      if grep -q "oke" src/index.php && grep -q "halo" src/index.php; then
+        echo "✅ Test PASS: kedua kata ditemukan."
+      else
+        echo "❌ Test FAIL: kata 'oke' atau 'halo' tidak ditemukan."
+        exit 1
+      fi
+  only:
+    - main
+
+build:
+  stage: build
+  tags: ["runner-lokal"]
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - echo "🚧 Build Docker image..."
+    - docker build -t $IMAGE_NAME .
+  only:
+    - main
+
+deploy:
+  stage: deploy
+  tags: ["runner-lokal"]
+  image: docker:latest
+  services:
+    - docker:dind
+  script:
+    - echo "🚀 Deploy container..."
+    - docker stop $CONTAINER_NAME || true
+    - docker rm $CONTAINER_NAME || true
+    - docker run -d --name $CONTAINER_NAME -p 9000:9000 $IMAGE_NAME
   only:
     - main
