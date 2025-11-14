@@ -41,12 +41,13 @@ deploy:
     - echo "🚀 Deploy container ke host..."
     - docker stop php-$CI_COMMIT_SHA || true
     - docker rm php-$CI_COMMIT_SHA || true
-    - docker run -d \
-      --name php-$CI_COMMIT_SHA \
-      --network $NETWORK \
-      --network-alias php \
-      --restart unless-stopped \
-      $IMAGE_NAME:$CI_COMMIT_SHA
+    - |
+      docker run -d \
+        --name php-$CI_COMMIT_SHA \
+        --network $NETWORK \
+        --network-alias php \
+        --restart unless-stopped \
+        $IMAGE_NAME:$CI_COMMIT_SHA
     - docker exec nginx nginx -t
     - docker exec nginx nginx -s reload
   only:
