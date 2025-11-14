@@ -1,15 +1,6 @@
 version: "3.8"
 
 services:
-  php:
-    build: .
-    container_name: php-fpm
-    networks:
-      - app-network
-    volumes:
-      - ./src:/var/www/html
-    restart: unless-stopped
-
   nginx:
     image: nginx:stable
     container_name: nginx
@@ -20,8 +11,6 @@ services:
       - ./src:/var/www/html:ro
     networks:
       - app-network
-    depends_on:
-      - php
     restart: unless-stopped
 
 networks:
