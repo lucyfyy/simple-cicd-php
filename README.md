@@ -141,10 +141,11 @@ deploy:
   image: docker:latest
   script:
     - echo "🚀 Deploy container ke host..."
-    - docker stop php-$CI_COMMIT_SHA || true
-    - docker rm php-$CI_COMMIT_SHA || true
-    - docker run -d \
-        --name php-$CI_COMMIT_SHA \
+    - docker stop my-php-app || true
+    - docker rm my-php-app || true
+    - |
+      docker run -d \
+        --name my-php-app \
         --network $NETWORK \
         --network-alias php \
         --restart unless-stopped \
